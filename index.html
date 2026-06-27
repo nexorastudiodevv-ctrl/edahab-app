@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أسعار الذهب اليوم في مصر | تحديث مباشر</title>
+    <meta name="description" content="تابع أسعار الذهب في مصر لحظة بلحظة: عيار 24 و21 و18 و14 + سعر الجنيه الذهب والأوقية عالمياً." />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="./index.html" />
+
+    <!-- OpenGraph -->
+    <meta property="og:title" content="أسعار الذهب اليوم في مصر | تحديث مباشر" />
+    <meta property="og:description" content="تابع أسعار الذهب في مصر لحظة بلحظة: عيار 24 و21 و18 و14 + سعر الجنيه الذهب والأوقية عالمياً." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="./index.html" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="أسعار الذهب اليوم في مصر | تحديث مباشر" />
+    <meta name="twitter:description" content="تابع أسعار الذهب في مصر لحظة بلحظة: عيار 24 و21 و18 و14 + سعر الجنيه الذهب والأوقية عالمياً." />
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header-container">
+    <div class="container header-inner">
+        <div class="logo-container">
+            <img src="logo.png" alt="شعار Edahab App">
+            <h1>أسعار الذهب مباشر في مصر</h1>
+        </div>
+
+        <nav aria-label="التنقل" class="nav-bar">
+            <div class="nav-title">القائمة الرئيسية</div>
+            <ul class="nav-list">
+                <li><a href="./gold.html">أسعار الذهب</a></li>
+                <li><a href="./fx.html">أسعار العملات</a></li>
+                <li><a href="./news.html">أخبار الذهب</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container hero-inner">
+        <div class="hero-text">
+            <h2>أسعار الذهب اليوم في مصر لحظة بلحظة</h2>
+            <p>نعرض أسعار الذهب في مصر بشكل مباشر: عيار 24 وعيار 21 وعيار 18 وعيار 14، بالإضافة إلى سعر الجنيه الذهب والأوقية عالمياً بالدولار.</p>
+
+            <div class="hero-actions">
+                <a class="btn-primary" href="#prices">عرض الأسعار الآن</a>
+                <button class="btn-secondary" id="refreshBtn" type="button">تحديث</button>
+            </div>
+
+            <div class="update-row" aria-live="polite">
+                <span class="dot"></span>
+                <span>آخر تحديث:</span>
+                <strong id="last-updated">—</strong>
+            </div>
+
+            <div class="hero-rates" aria-label="أسعار الذهب الآن في مصر">
+                <h2 class="hero-rates-title">أسعار الذهب الآن في مصر</h2>
+
+                <div class="hero-rates-grid">
+                    <div class="hero-rate">
+                        <div class="hero-rate-label">الذهب عيار 24</div>
+                        <div class="hero-rate-lines">
+                            <span>بيع: <strong id="gold-sell-24">—</strong> جنيه</span>
+                            <span>شراء: <strong id="gold-buy-24">—</strong> جنيه</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-rate">
+                        <div class="hero-rate-label">الذهب عيار 21</div>
+                        <div class="hero-rate-lines">
+                            <span>بيع: <strong id="gold-sell-21">—</strong> جنيه</span>
+                            <span>شراء: <strong id="gold-buy-21">—</strong> جنيه</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-rate">
+                        <div class="hero-rate-label">الذهب عيار 18</div>
+                        <div class="hero-rate-lines">
+                            <span>بيع: <strong id="gold-sell-18">—</strong> جنيه</span>
+                            <span>شراء: <strong id="gold-buy-18">—</strong> جنيه</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-rate">
+                        <div class="hero-rate-label">الذهب عيار 14</div>
+                        <div class="hero-rate-lines">
+                            <span>بيع: <strong id="gold-sell-14">—</strong> جنيه</span>
+                            <span>شراء: <strong id="gold-buy-14">—</strong> جنيه</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-rate hero-rate-wide">
+                        <div class="hero-rate-label">سعر الجنيه الذهب</div>
+                        <div class="hero-rate-lines">القائمة 
+                            <span><strong id="gold-pound">—</strong> جنيه</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-rate hero-rate-wide">
+                        <div class="hero-rate-label">سعر الأوقية عالمياً</div>
+                        <div class="hero-rate-lines">
+                            <span><strong id="gold-spot">—</strong> دولار</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+            <div class="hero-panel" role="presentation">
+            <div class="hero-badge">EGP</div>
+
+            <div class="hero-metric">
+                <div class="metric-title">عيار 21</div>
+                <div class="metric-value" id="metric-21">—</div>
+            </div>
+
+            <div class="hero-metric">
+                <div class="metric-title">عيار 18</div>
+                <div class="metric-value" id="metric-18">—</div>
+            </div>
+
+            <div class="hero-metric">
+                <div class="metric-title">عيار 24</div>
+                <div class="metric-value" id="metric-24">—</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<main>
+    <!-- Features -->
+    <section id="features" class="content-section">
+        <div class="container">
+            <h3 class="section-title">مميزاتنا</h3>
+            <p class="section-subtitle">نقدم واجهة واضحة وسهلة للبحث تعرض أسعار الذهب لحظة بلحظة في مصر مع تنظيم العيارات والمقارنات.</p>
+
+            <div class="features">
+
+
+                <div class="feature-card feature-highlight">
+                    <p class="feature-big">هل انت جاهز تنفيذ الملطوب فقط؟ لا تفوت هذه الفرصة! انضم إلينا في رحلة الاستفادة من الأسعار الذهبية!</p>
+                    <button class="btn-join" type="button">انضم الآن</button>
+                </div>
+
+                <div class="feature-card">
+                    <img src="feature3.png" alt="Feature 3">
+                    <h4>عيار 18 & 24</h4>
+                    <p>عرض واضح لعدة عيارات.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Prices -->
+    <section id="prices" class="prices-section">
+        <div class="container">
+            <h3 class="section-title">أسعار الذهب في مصر</h3>
+            <p class="section-subtitle">(محدثة بشكل مباشر - بيانات تجريبية قابلة للربط بـ API)</p>
+
+            <p class="prices-note" id="seo-prices-intro">
+                ابحث عن أحدث <strong>أسعار الذهب في مصر</strong> الآن: عيار 24 و21 و18 و14، مع <strong>سعر الجنيه الذهب</strong> و<strong>سعر الأوقية عالمياً</strong>.
+                هذه الصفحة تعرض القيم بشكل واضح وتقوم بتحديثها داخل واجهة المستخدم.
+            </p>
+
+            <div class="prices-grid" id="gold-prices" aria-label="قائمة أسعار الذهب"></div>
+            <div class="prices-grid" id="gold-prices-fallback" style="display:none"></div>
+
+            <p class="prices-note">
+                القيم حالياً Mock لأغراض التصميم. عند ربط API سنحدث الأسعار تلقائيًا.
+            </p>
+
+            <div class="fx-card" aria-label="أسعار العملات في السوق الرسمي">
+                <h4 class="fx-title">أسعار العملات في السوق الرسمي</h4>
+                <div class="fx-grid" id="fx-prices"></div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="content-section contact">
+        <div class="container contact-inner">
+            <h3 class="section-title">تواصل معنا</h3>
+            <p class="section-subtitle">للاقتراحات بخصوص تحسين صفحة <strong>أسعار الذهب في مصر</strong> أو ربطها بـ API، أرسل لنا رسالة.</p>
+
+            <div class="contact-actions">
+                <input class="contact-input" type="text" id="contact-name" placeholder="اكتب اسمك">
+                <input class="contact-input" type="email" id="contact-email" placeholder="البريد الإلكتروني">
+                <button class="btn-primary" id="contact-submit" type="button">إرسال</button>
+            </div>
+
+            <p id="contact-status" class="contact-status" role="status" aria-live="polite"></p>
+        </div>
+    </section>
+</main>
+
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <p class="footer-copy">جميع الحقوق محفوظة لدى <strong>Nexora Studio</strong> EG (Ahmed AlFayed) 01121805600</p>
+
+    </div>
+</footer>
+
+<!-- Schema.org -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Edahab App",
+  "url": "./index.html",
+  "description": "أسعار الذهب اليوم في مصر لحظة بلحظة مع عيارات الذهب وسعر الجنيه الذهب والأوقية عالمياً."
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "أسعار الذهب اليوم في مصر | تحديث مباشر",
+  "url": "./index.html",
+  "inLanguage": "ar"
+}
+</script>
+
+<script src="script.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,17 @@
+أضف favicon داخل <head> لجميع الصفحات: index.html, gold.html, fx.html, news.html, 404.html.
+
+1) تأكد أن هذه الملفات موجودة في root:
+- favicon.ico
+- favicon-32x32.png
+- favicon-16x16.png
+(ويمكن أيضًا apple-touch-icon.png إن رغبت)
+
+2) أضف هذا الكود داخل <head> (بعد <link rel="stylesheet"...> أو قبلها):
+
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+<link rel="icon" href="./favicon.ico" type="image/x-icon">
+
+بعدها اعمل Deploy على GitHub Pages.
+
+ملاحظة: لو ما عندك favicon.ico/PNG بالاسماء دي، لازم تولدها من logo.png عبر RealFaviconGenerator.

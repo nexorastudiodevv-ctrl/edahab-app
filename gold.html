@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أسعار الذهب في مصر | تحديث مباشر</title>
+  <meta name="description" content="أسعار الذهب في مصر لحظة بلحظة: عيار 24 و21 و18 و14 + سعر الجنيه الذهب." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="./gold.html" />
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="header-container">
+  <div class="container header-inner">
+    <div class="logo-container">
+      <img src="logo.png" alt="شعار Edahab App">
+      <h1>أسعار الذهب مباشر في مصر</h1>
+    </div>
+
+    <nav aria-label="التنقل" class="nav-bar">
+      <div class="nav-title">القائمة الرئيسية</div>
+      <ul class="nav-list">
+        <li><a href="./gold.html">أسعار الذهب</a></li>
+        <li><a href="./fx.html">أسعار العملات</a></li>
+        <li><a href="./news.html">أخبار الذهب</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="padding-top:24px;">
+    <div class="container">
+      <h2 style="margin:0 0 12px;">أسعار الذهب في مصر</h2>
+      <p class="section-subtitle" style="margin:0 0 18px;">عرض مباشر لعيارات الذهب الأكثر تداولًا، مع تحديث وقت آخر قراءة.</p>
+      <div class="update-row" aria-live="polite">
+        <span class="dot"></span>
+        <span>آخر تحديث:</span>
+        <strong id="last-updated">—</strong>
+      </div>
+
+      <noscript>
+        <p style="margin:10px 0 18px; color: rgba(234,240,255,0.75); font-size:13px;">
+          (بدون جافاسكربت) لن يتم عرض الرسم البياني، لكن ستظل القائمة تعمل.
+        </p>
+      </noscript>
+
+      <div class="seo-paragraph" style="margin:0 0 14px; color: rgba(234,240,255,0.85); font-size:14px;">
+        <strong>رسمة بيانية:</strong> تمثيل سريع لأسعار أعيرة الذهب (Mock) لعرضها بشكل بصري بجانب القائمة.
+      </div>
+
+<div class="chart-card" aria-label="رسم بياني لأسعار الذهب">
+        <div class="chart-header">
+          <div class="chart-header-left">
+            <h3 style="margin:0; font-size:16px;">أسعار الذهب (EGP)</h3>
+            <p style="margin:6px 0 0; color: rgba(234,240,255,0.7); font-size:13px;">مؤشر ارتفع (أخضر) / هبط (أحمر) + قيمة كل عيار</p>
+          </div>
+
+          <div class="chart-legend" aria-hidden="true">
+            <span class="legend-item"><span class="legend-dot legend-rise"></span> ارتفاع</span>
+            <span class="legend-item"><span class="legend-dot legend-fall"></span> هبوط</span>
+            <span class="legend-item"><span class="legend-dot legend-18"></span> 18</span>
+            <span class="legend-item"><span class="legend-dot legend-21"></span> 21</span>
+            <span class="legend-item"><span class="legend-dot legend-24"></span> 24</span>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-y-axis" aria-hidden="true">
+            <span>0</span>
+            <span>50%</span>
+            <span>100%</span>
+          </div>
+
+          <div class="chart-bars" id="gold-chart" role="img" aria-label="مخطط أعمدة لأسعار الذهب"></div>
+        </div>
+
+        <div class="chart-footer">
+          <p class="chart-footnote">القيم تعمل من بيانات الصفحة (Mock) ويمكن ربطها لاحقًا بـ API.</p>
+        </div>
+      </div>
+
+      <div class="prices-grid" id="gold-prices" aria-label="قائمة أسعار الذهب"></div>
+
+      <section class="content-section" style="padding:18px 0 0;">
+        <h3 class="section-title" style="margin-bottom:12px;">أسعار إضافية</h3>
+        <div class="hero-rates" aria-label="أسعار الأوقية والجنيه الذهب" style="margin-top:0;">
+          <div class="hero-rates-grid" style="grid-template-columns: repeat(2, 1fr);">
+            <div class="hero-rate">
+              <div class="hero-rate-label">سعر الجنيه الذهب</div>
+              <div class="hero-rate-lines">
+                <span><strong id="gold-pound">—</strong> جنيه</span>
+              </div>
+            </div>
+            <div class="hero-rate">
+              <div class="hero-rate-label">سعر الأوقية عالمياً</div>
+              <div class="hero-rate-lines">
+                <span><strong id="gold-spot">—</strong> دولار</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="prices-note" style="margin-top:14px;" id="gold-note">القيم حالياً بيانات تجريبية قابلة للربط بـ API.</div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p class="footer-copy">جميع الحقوق محفوظة لدى <strong>Nexora Studio</strong> EG (Ahmed AlFayed) 01121805600</p>
+
+  </div>
+</footer>
+
+<script src="script.js"></script>
+
+<script>
+  (function () {
+    function formatEGP(value) {
+      try {
+        return new Intl.NumberFormat('ar-EG').format(value) + ' جنيه';
+      } catch {
+        return value + ' جنيه';
+      }
+    }
+
+    function renderGoldChart(prices) {
+      const chartEl = document.getElementById('gold-chart');
+      if (!chartEl) return;
+
+      const entries = Object.entries(prices);
+      if (!entries.length) return;
+
+      const maxVal = Math.max(...entries.map(([, v]) => Number(v) || 0)) || 1;
+
+      chartEl.innerHTML = '';
+
+      // Determine rise/fall by comparing consecutive karats (Mock deltas)
+      // Keep original order as provided by chartData.
+      let prev = null;
+      entries.forEach(([karat, price]) => {
+        const v = Number(price) || 0;
+        const percent = (v / maxVal) * 100;
+
+        const delta = prev === null ? 0 : (v - prev);
+        const isRise = delta >= 0;
+
+        const bar = document.createElement('div');
+        bar.className = 'gold-chart-bar';
+        bar.style.setProperty('--bar-pct', percent.toFixed(2) + '%');
+
+        bar.innerHTML = `
+          <div class="gold-chart-bar-fill" aria-hidden="true" data-tone="${isRise ? 'rise' : 'fall'}"></div>
+          <div class="gold-chart-marker" aria-hidden="true" data-tone="${isRise ? 'rise' : 'fall'}"></div>
+          <div class="gold-chart-label">${karat}</div>
+          <div class="gold-chart-value">${formatEGP(v)}</div>
+          <div class="gold-chart-change" aria-label="تغير السعر">${prev === null ? '—' : (isRise ? '↑ ارتفاع' : '↓ هبوط')}</div>
+        `;
+
+        chartEl.appendChild(bar);
+        prev = v;
+      });
+    }
+
+    // Sync with MOCK_PRICES in script.js (values are in EGP)
+    const chartData = {
+      "عيار 18": 2940,
+      "عيار 21": 3475,
+      "عيار 24": 4010
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => renderGoldChart(chartData));
+    } else {
+      renderGoldChart(chartData);
+    }
+  })();
+</script>
+</body>
+</html>
+
