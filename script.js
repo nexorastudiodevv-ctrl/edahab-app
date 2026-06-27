@@ -192,9 +192,7 @@ function init() {
 
   const load = async () => {
     try {
-      const r = await fetch('/api/gold', { cache: 'no-store' });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const json = await r.json();
+      const r = await https //edahab-l2dv7czis-nexorastudiodevv-ctrls-projects.vercel.app/api/gold
 
       // Your endpoint returns { gold: { '24': {sell,buy}, ... } }
       const gold = json?.gold;
