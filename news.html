@@ -31,22 +31,16 @@
 <main>
   <section class="hero" style="padding-top:24px;">
     <div class="container">
-      <h2 style="margin:0 0 12px;">آخر أخبار الذهب (تجريبي)</h2>
-      <p class="section-subtitle" style="margin:0 0 18px;">هنا يمكنك عرض الأخبار وربطها لاحقًا بمصدر بيانات حقيقي أو API.</p>
+      <h2 style="margin:0 0 12px;">آخر أخبار الذهب</h2>
+      <p class="section-subtitle" style="margin:0 0 18px;">يتم تحميل الأخبار تلقائيًا من مصدر RSS/News عبر جلب (اختياري) من خلال API وسيط حتى تعمل على GitHub Pages.</p>
 
-      <div class="features" style="grid-template-columns: 1fr 1fr;">
-        <article class="feature-card">
-          <h4>توقعات حركة الذهب</h4>
-          <p>نص تجريبي لأخبار الذهب. أضف روابط لمصادرك لاحقًا لتحسين SEO.</p>
-        </article>
-        <article class="feature-card">
-          <h4>أسعار الذهب عالمياً</h4>
-          <p>نص تجريبي لتغطية الأوقية والتأثيرات على السوق المحلي.</p>
-        </article>
-      </div>
+      <div id="news-list" class="features" style="grid-template-columns: 1fr 1fr;"></div>
+
+      <p id="news-status" class="prices-note" style="margin-top:14px;"></p>
     </div>
   </section>
 </main>
+
 
 <footer class="footer">
   <div class="container footer-inner">
@@ -56,6 +50,89 @@
 </footer>
 
 <script src="script.js"></script>
+<script>
+  (function () {
+    const listEl = document.getElementById('news-list');
+    const statusEl = document.getElementById('news-status');
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '<',
+        '>': '>',
+        '"': '"',
+        "'": '&#039;'
+      }[m]));
+    }
+
+    function formatDateAr(iso) {
+      if (!iso) return '—';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleString('ar-EG', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        });
+      } catch {
+        return '—';
+      }
+    }
+
+    async function fetchNews() {
+      if (!listEl) return;
+
+      statusEl.textContent = 'جاري تحميل الأخبار...';
+
+      try {
+        const r = await fetch('/api/news', {
+          method: 'GET',
+          headers: { 'accept': 'application/json' }
+        });
+
+        if (!r.ok) {
+          const text = await r.text().catch(() => '');
+          throw new Error('News load failed: ' + r.status + ' ' + text);
+        }
+
+        const data = await r.json();
+        const items = data?.items ?? [];
+
+        if (!items.length) {
+          statusEl.textContent = 'لا توجد أخبار متاحة حالياً.';
+          listEl.innerHTML = '';
+          return;
+        }
+
+        statusEl.textContent = '';
+        listEl.innerHTML = items.map((it) => {
+          const title = escapeHtml(it.title);
+          const source = escapeHtml(it.source);
+          const date = escapeHtml(formatDateAr(it.publishedAt));
+          const url = it.url || '#';
+
+          return `
+            <article class="feature-card" style="padding:16px;">
+              <h4 style="margin:0 0 8px; font-size:16px; line-height:1.4;">${title}</h4>
+              <p style="margin:0 0 10px; color: rgba(234,240,255,0.75); font-size:13px;">
+                ${source ? 'المصدر: ' + source + ' • ' : ''}${date}
+              </p>
+              <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn-secondary" style="display:inline-block; text-decoration:none; padding:10px 14px; border-radius:14px;">
+                اقرأ المزيد
+              </a>
+            </article>
+          `;
+        }).join('');
+      } catch (e) {
+        console.error(e);
+        statusEl.textContent = 'تعذر تحميل الأخبار. تحقق من إعداد NEWS_API_KEY في Vercel.';
+        listEl.innerHTML = '';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', fetchNews);
+  })();
+</script>
 </body>
 </html>
 

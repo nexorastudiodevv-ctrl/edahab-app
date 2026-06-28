@@ -1,13 +1,12 @@
-// Mock data for gold prices (in EGP)
-// Later you can replace this with real API calls.
+/*
+  Edahab App - Frontend logic
+  - Fetches gold prices from the Vercel API proxy (/api/gold)
+  - Renders hero prices and the prices grid
+  - Provides a manual refresh button
+*/
 
-const MOCK_PRICES = {
-  "عيار 18": 2940,
-  "عيار 21": 3475,
-  "عيار 24": 4010
-};
-
-const MOCK_FX = {
+// FX fallback (used only if backend does not provide fx)
+const FX_RATES = {
   "الدولار الأمريكي": 49.47,
   "اليورو": 56.27,
   "الريال السعودي": 13.18,
@@ -15,240 +14,254 @@ const MOCK_FX = {
   "الجنيه الإسترليني": 65.29
 };
 
+const KARATS = ["24", "21", "18", "14"];
 
 function formatEGP(value) {
+  if (value === undefined || value === null || Number.isNaN(Number(value))) return "—";
   try {
-    return new Intl.NumberFormat('ar-EG').format(value) + ' جنيه';
-  } catch {
-    return value + ' جنيه';
-  }
-}
-
-function renderPrices(prices) {
-  const container = document.getElementById('gold-prices');
-  const fallback = document.getElementById('gold-prices-fallback');
-  const target = container || fallback;
-  if (!target) return;
-
-  target.innerHTML = '';
-
-  // Make it crawlable even if JS runs after initial parse.
-  Object.entries(prices).forEach(([karat, price]) => {
-    const card = document.createElement('div');
-    card.className = 'price-card';
-
-    const title = document.createElement('h3');
-    title.className = 'price-karat';
-    title.textContent = karat;
-
-    const value = document.createElement('p');
-    value.className = 'price-value';
-    value.textContent = formatEGP(price);
-
-    card.appendChild(title);
-    card.appendChild(value);
-    target.appendChild(card);
-  });
-
-  // If we rendered into fallback, reveal it.
-  if (!container && fallback) {
-    fallback.style.display = '';
-  }
-}
-
-function formatEGPNumber(value) {
-  try {
-    return new Intl.NumberFormat('ar-EG', {
-      minimumFractionDigits: value % 1 === 0 ? 0 : 2,
+    // Format number for Arabic (RTL) UI
+    return new Intl.NumberFormat("ar-EG", {
       maximumFractionDigits: 2
-    }).format(value);
+    }).format(Number(value));
   } catch {
     return String(value);
   }
 }
 
-function renderFx(prices) {
-  const container = document.getElementById('fx-prices');
-  if (!container) return;
-
-  container.innerHTML = '';
-
-  Object.entries(prices).forEach(([currency, value]) => {
-    const card = document.createElement('div');
-    card.className = 'fx-card-item';
-
-    const title = document.createElement('h4');
-    title.className = 'fx-currency';
-    title.textContent = currency;
-
-    const val = document.createElement('p');
-    val.className = 'fx-value';
-    val.textContent = `${formatEGPNumber(value)} جنيه`;
-
-    card.appendChild(title);
-    card.appendChild(val);
-    container.appendChild(card);
-  });
-}
-
-
-function setLastUpdated() {
-  const el = document.getElementById('last-updated');
+function setText(id, value) {
+  const el = document.getElementById(id);
   if (!el) return;
-
-  const d = new Date();
-  try {
-    el.textContent = d.toLocaleString('ar-EG');
-  } catch {
-    el.textContent = d.toString();
-  }
+  el.textContent = value;
 }
 
-function setContactStatus(message, type = 'info') {
-  const statusEl = document.getElementById('contact-status');
-  if (!statusEl) return;
+function buildPriceCard({ karatLabel, sell, buy }) {
+  const safeSell = sell === undefined || sell === null ? "—" : formatEGP(sell);
+  const safeBuy = buy === undefined || buy === null ? "—" : formatEGP(buy);
 
-  statusEl.textContent = message;
-  statusEl.dataset.type = type;
+  const card = document.createElement("div");
+  card.className = "price-card";
+  card.innerHTML = `
+    <p class="price-karat">${karatLabel}</p>
+    <div class="price-sell">
+      <div class="price-label">بيع</div>
+      <div class="price-value">${safeSell}</div>
+    </div>
+    <div class="price-buy">
+      <div class="price-label">شراء</div>
+      <div class="price-value price-value-buy">${safeBuy}</div>
+    </div>
+  `;
+  return card;
 }
 
-function initFeaturesAndContact() {
-  const joinBtn = document.querySelector('.btn-join');
-  if (joinBtn) {
-    joinBtn.addEventListener('click', () => {
-      const contactSection = document.getElementById('contact');
-      if (contactSection) {
-        contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
 
-      const nameInput = document.getElementById('contact-name');
-      if (nameInput) nameInput.focus();
+function renderGoldPricesGrid(gold) {
+  const grid = document.getElementById("gold-prices");
+  const fallback = document.getElementById("gold-prices-fallback");
+  if (!grid || !fallback) return;
 
-      setContactStatus('تم فتح قسم التواصل. املأ بياناتك ثم اضغط إرسال.', 'info');
-    });
+  // Clear first
+  grid.innerHTML = "";
+
+  const items = [
+    { karatLabel: "عيار 24", karat: "24" },
+    { karatLabel: "عيار 21", karat: "21" },
+    { karatLabel: "عيار 18", karat: "18" },
+    { karatLabel: "عيار 14", karat: "14" }
+  ];
+
+  // If missing data, show fallback
+  const hasAny = items.some(({ karat }) => gold?.[karat]?.sell !== undefined || gold?.[karat]?.buy !== undefined);
+  if (!hasAny) {
+    grid.style.display = "none";
+    fallback.style.display = "grid";
+    fallback.innerHTML = "";
+    const msg = document.createElement("div");
+    msg.className = "prices-note";
+    msg.textContent = "تعذر تحميل الأسعار حالياً. حاول مرة أخرى.";
+    fallback.appendChild(msg);
+    return;
   }
 
-  const submitBtn = document.getElementById('contact-submit');
-  const nameInput = document.getElementById('contact-name');
-  const emailInput = document.getElementById('contact-email');
+  grid.style.display = "grid";
+  fallback.style.display = "none";
 
-  if (submitBtn && nameInput && emailInput) {
-    submitBtn.addEventListener('click', () => {
-      const name = nameInput.value.trim();
-      const email = emailInput.value.trim();
-
-      if (!name) {
-        setContactStatus('الرجاء إدخال الاسم.', 'error');
-        nameInput.focus();
-        return;
-      }
-
-      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      if (!emailOk) {
-        setContactStatus('الرجاء إدخال بريد إلكتروني صحيح.', 'error');
-        emailInput.focus();
-        return;
-      }
-
-      // No backend: just simulate success
-      setContactStatus('تم استلام طلبك بنجاح! سنقوم بالتواصل معك قريبًا.', 'success');
-    });
-  }
+  items.forEach(({ karatLabel, karat }) => {
+    const sell = gold?.[karat]?.sell;
+    const buy = gold?.[karat]?.buy;
+    grid.appendChild(
+      buildPriceCard({
+        karatLabel,
+        sell,
+        buy
+      })
+    );
+  });
 }
 
 function setGoldHeroPrices(gold) {
-  const ids = [
-    ['gold-sell-24', gold['24'].sell],
-    ['gold-buy-24', gold['24'].buy],
-    ['gold-sell-21', gold['21'].sell],
-    ['gold-buy-21', gold['21'].buy],
-    ['gold-sell-18', gold['18'].sell],
-    ['gold-buy-18', gold['18'].buy],
-    ['gold-sell-14', gold['14'].sell],
-    ['gold-buy-14', gold['14'].buy],
-    ['gold-pound', gold.pound],
-    ['gold-spot', gold.spot]
-  ];
+  if (!gold) return;
 
-  ids.forEach(([id, value]) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.textContent = typeof value === 'number' ? formatEGPNumber(value) : '—';
+  // IDs exist in index.html
+  // gold-sell-24, gold-buy-24 ...
+  setText("gold-sell-24", formatEGP(gold?.["24"]?.sell));
+  setText("gold-buy-24", formatEGP(gold?.["24"]?.buy));
+
+  setText("gold-sell-21", formatEGP(gold?.["21"]?.sell));
+  setText("gold-buy-21", formatEGP(gold?.["21"]?.buy));
+
+  setText("gold-sell-18", formatEGP(gold?.["18"]?.sell));
+  setText("gold-buy-18", formatEGP(gold?.["18"]?.buy));
+
+  setText("gold-sell-14", formatEGP(gold?.["14"]?.sell));
+  setText("gold-buy-14", formatEGP(gold?.["14"]?.buy));
+
+  // Additional hero values
+  setText("gold-pound", formatEGP(gold?.pound?.sell ?? gold?.pound ?? gold?.poundValue));
+  setText("gold-spot", (() => {
+    const spot = gold?.spot?.sell ?? gold?.spot ?? gold?.spotValue;
+    if (spot === undefined || spot === null) return "—";
+    // spot expected to be in USD
+    try {
+      return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(Number(spot));
+    } catch {
+      return String(spot);
+    }
+  })());
+
+  // Optional: metric boxes (if present in the page)
+  setText("metric-21", formatEGP(gold?.["21"]?.sell));
+  setText("metric-18", formatEGP(gold?.["18"]?.sell));
+  setText("metric-24", formatEGP(gold?.["24"]?.sell));
+}
+
+function renderFxPrices(fx) {
+  const fxGrid = document.getElementById("fx-prices");
+  if (!fxGrid) return;
+
+  const data = fx && typeof fx === "object" ? fx : FX_RATES;
+  fxGrid.innerHTML = "";
+
+  Object.entries(data).forEach(([name, value]) => {
+    const card = document.createElement("div");
+    card.className = "fx-card-item";
+
+    const formatted = value === undefined || value === null ? "—" : formatEGP(value);
+
+    card.innerHTML = `
+      <p class="fx-currency">${name}</p>
+      <p class="fx-value">${formatted}</p>
+    `;
+    fxGrid.appendChild(card);
   });
 }
 
-const MOCK_GOLD = {
-  '24': { sell: 6566, buy: 6532 },
-  '21': { sell: 5745, buy: 5715 },
-  '18': { sell: 4924, buy: 4899 },
-  '14': { sell: 3830, buy: 3810 },
-  pound: 45962,
-  spot: 4088
-};
+function setLastUpdated(dateISO) {
+  const el = document.getElementById("last-updated");
+  if (!el) return;
 
-function init() {
-  // Try real data from backend first; fallback to mock.
-  const refreshBtn = document.getElementById('refreshBtn');
-
-  const load = async () => {
-    try {
-      const r = await https //edahab-l2dv7czis-nexorastudiodevv-ctrls-projects.vercel.app/api/gold
-
-      // Your endpoint returns { gold: { '24': {sell,buy}, ... } }
-      const gold = json?.gold;
-      if (!gold) throw new Error('Missing gold in response');
-
-      // Index page renders list using renderPrices(prices) expecting {"عيار 18": price}
-      // We'll render a simple value (use sell) for the cards.
-      renderPrices({
-        'عيار 18': gold['18']?.sell,
-        'عيار 21': gold['21']?.sell,
-        'عيار 24': gold['24']?.sell,
-      });
-
-      // FX currently stays mock (you can add a /api/fx endpoint later)
-      renderFx(MOCK_FX);
-
-      setGoldHeroPrices({
-        '24': gold['24'],
-        '21': gold['21'],
-        '18': gold['18'],
-        '14': gold['14'],
-        pound: gold?.pound,
-        spot: gold?.spot,
-      });
-
-      setLastUpdated();
-    } catch (e) {
-      // Fallback
-      renderPrices(MOCK_PRICES);
-      renderFx(MOCK_FX);
-      setGoldHeroPrices(MOCK_GOLD);
-      setLastUpdated();
-    }
-  };
-
-  // Initial load
-  load();
-
-  // Manual refresh
-  if (refreshBtn) {
-    refreshBtn.addEventListener('click', () => {
-      load();
-    });
+  if (!dateISO) {
+    el.textContent = "—";
+    return;
   }
 
-  initFeaturesAndContact();
+  try {
+    const d = new Date(dateISO);
+    const str = d.toLocaleString("ar-EG", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+    el.textContent = str;
+  } catch {
+    el.textContent = String(dateISO);
+  }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  // Ensure internal navigation works even if the page is opened from a local file
-  // (hash is used only for smooth scrolling in index.html; page links are standard anchors).
-  init();
+async function fetchGold() {
+  // Vercel rewrite: /api/gold -> /api-vercel/gold
+  const endpoint = "/api/gold";
+  const r = await fetch(endpoint, {
+    method: "GET",
+    headers: {
+      "accept": "application/json"
+    }
+  });
+
+  if (!r.ok) {
+    const text = await r.text().catch(() => "");
+    throw new Error(`Failed to load gold: ${r.status} ${text}`);
+  }
+
+  return r.json();
+}
+
+async function updatePage() {
+  const refreshBtn = document.getElementById("refreshBtn");
+  if (refreshBtn) refreshBtn.disabled = true;
+
+  try {
+    // Default placeholders while loading
+    setLastUpdated(null);
+
+    const data = await fetchGold();
+    const gold = data?.gold ?? {};
+
+    // Update UI
+    setGoldHeroPrices(gold);
+    renderGoldPricesGrid(gold);
+
+    // FX (optional) - if backend returns fx use it, otherwise use fallback
+    renderFxPrices(data?.fx ?? FX_RATES);
+
+    setLastUpdated(data?.fetchedAt);
+  } catch (err) {
+    // Show best effort: keep fallback pricing & last updated
+    console.error(err);
+    // Keep hero placeholders as-is; update last-updated to indicate error
+    setLastUpdated(null);
+
+    // Render fx fallback
+    renderFxPrices(FX_RATES);
+
+    // Fill hero with dashes (optional)
+    setGoldHeroPrices({
+      "24": { sell: undefined, buy: undefined },
+      "21": { sell: undefined, buy: undefined },
+      "18": { sell: undefined, buy: undefined },
+      "14": { sell: undefined, buy: undefined },
+      pound: undefined,
+      spot: undefined
+    });
+
+    const grid = document.getElementById("gold-prices");
+    const fallback = document.getElementById("gold-prices-fallback");
+    if (grid && fallback) {
+      grid.style.display = "none";
+      fallback.style.display = "grid";
+      fallback.innerHTML = "";
+      const msg = document.createElement("div");
+      msg.className = "prices-note";
+      msg.textContent = "تعذر تحميل الأسعار حالياً. حاول مرة أخرى.";
+      fallback.appendChild(msg);
+    }
+  } finally {
+    if (refreshBtn) refreshBtn.disabled = false;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Initial load
+  updatePage();
+
+  // Manual refresh
+  const refreshBtn = document.getElementById("refreshBtn");
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", () => {
+      updatePage();
+    });
+  }
 });
-
-
-
-
-
 

@@ -3,7 +3,12 @@
     {
       "source": "/api/gold",
       "destination": "/api-vercel/gold"
+    },
+    {
+      "source": "/api/news",
+      "destination": "/api-vercel/news"
     }
   ]
 }
+
 
